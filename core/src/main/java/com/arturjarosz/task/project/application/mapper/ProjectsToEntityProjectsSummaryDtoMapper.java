@@ -1,6 +1,7 @@
 package com.arturjarosz.task.project.application.mapper;
 
 import com.arturjarosz.task.dto.EntityProjectsSummaryDto;
+import com.arturjarosz.task.dto.ProjectHealthDto;
 import com.arturjarosz.task.dto.ProjectSummaryDto;
 import com.arturjarosz.task.project.model.Project;
 import org.mapstruct.Mapper;
@@ -14,16 +15,17 @@ import java.util.Map;
 public interface ProjectsToEntityProjectsSummaryDtoMapper {
 
     default EntityProjectsSummaryDto mapToProjectSummaryDto(List<Project> projects,
-            Map<Long, BigDecimal> contractValueByProjectId) {
+            Map<Long, BigDecimal> contractValueByProjectId, Map<Long, ProjectHealthDto> healthByProjectId) {
         var projectsSummaryDto = new EntityProjectsSummaryDto();
         projectsSummaryDto.setNumberOfProjects(projects.size());
         projectsSummaryDto.setTotalValue(
                 contractValueByProjectId.values().stream().reduce(BigDecimal.ZERO, BigDecimal::add).doubleValue());
 
         projectsSummaryDto.setProjects(projects.stream().map(this::mapProjectToProjectSummaryDto).toList());
-        projectsSummaryDto.getProjects()
-                .forEach(projectSummaryDto -> projectSummaryDto.setValue(
-                        contractValueByProjectId.get(projectSummaryDto.getId()).doubleValue()));
+        projectsSummaryDto.getProjects().forEach(projectSummaryDto -> {
+            projectSummaryDto.setValue(contractValueByProjectId.get(projectSummaryDto.getId()).doubleValue());
+            projectSummaryDto.setHealth(healthByProjectId.get(projectSummaryDto.getId()));
+        });
         return projectsSummaryDto;
     }
 

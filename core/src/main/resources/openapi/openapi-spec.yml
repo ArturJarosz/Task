@@ -38,6 +38,8 @@ tags:
     description: Notification API and models
   - name: project
     description: Project data API and models
+  - name: projectHealth
+    description: Project health API and models
   - name: projectType
     description: Project type API and models
   - name: releaseNote
@@ -3608,6 +3610,50 @@ paths:
               schema:
                 $ref: "#/components/schemas/ValidatorError"
 
+  /projects/health:
+    get:
+      tags:
+        - projectHealth
+      summary: Get health of all projects
+      operationId: getProjectsHealth
+      responses:
+        200:
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProjectsHealth"
+
+  /projects/{projectId}/health:
+    get:
+      tags:
+        - projectHealth
+      summary: Get health of the project
+      operationId: getProjectHealth
+      parameters:
+        - name: projectId
+          in: path
+          description: "A unique identifier of the project"
+          required: true
+          style: simple
+          explode: false
+          schema:
+            type: integer
+            format: int64
+      responses:
+        200:
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProjectHealth"
+        400:
+          description: Validator error message
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ValidatorError"
+
   /projects/{projectId}/history:
     get:
       tags:
@@ -5413,6 +5459,46 @@ paths:
               schema:
                 $ref: "#/components/schemas/ValidatorError"
 
+  /project-health-settings:
+    get:
+      tags:
+        - projectHealth
+      summary: Get settings of the project health checks, shared by all users
+      description: Every check, with the default for the ones that have not been changed.
+      operationId: getProjectHealthSettings
+      responses:
+        200:
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProjectHealthSettings"
+    put:
+      tags:
+        - projectHealth
+      summary: Save settings of the project health checks
+      description: Takes the settings of every check, each of them once.
+      operationId: updateProjectHealthSettings
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProjectHealthSettings"
+      responses:
+        200:
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProjectHealthSettings"
+        400:
+          description: Validator error message
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ValidatorError"
+
 components:
   schemas:
 
@@ -6255,6 +6341,11 @@ components:
           format: time
         supervision:
           $ref: "#/components/schemas/Supervision"
+        health:
+          allOf:
+            - $ref: "#/components/schemas/ProjectHealth"
+          readOnly: true
+          description: Health of the project, sent with a project and with the list of projects
     Projects:
       type: array
       items:
@@ -6339,6 +6430,8 @@ components:
         value:
           type: number
           format: double
+        health:
+          $ref: "#/components/schemas/ProjectHealth"
 
     Stage:
       type: object
@@ -7097,10 +7190,12 @@ components:
     UserConfigurationName:
       type: string
       description: >
-        Settings a user can define; THEME_MODE takes a ThemeMode value, DASHBOARD_LAYOUT a JSON document with the
-        rows and widgets of the user's dashboard (its format belongs to the frontend, at most 4000 characters)
+        Settings a user can define; THEME_MODE takes a ThemeMode value, FONT_SIZE a FontSize value,
+        DASHBOARD_LAYOUT a JSON document with the rows and widgets of the user's dashboard (its format belongs to the
+        frontend, at most 4000 characters)
       enum:
         - THEME_MODE
+        - FONT_SIZE
         - DASHBOARD_LAYOUT
 
     ThemeMode:
@@ -7109,6 +7204,15 @@ components:
       enum:
         - LIGHT
         - DARK
+
+    FontSize:
+      type: string
+      description: >
+        Size of the text in the user interface, value of the FONT_SIZE user configuration; NORMAL is Tailwind's default
+        sizes, LARGE (used when nothing is saved) one step larger
+      enum:
+        - NORMAL
+        - LARGE
 
     ReleaseNote:
       type: object
@@ -7265,3 +7369,151 @@ components:
       type: array
       items:
         $ref: "#/components/schemas/NotificationSetting"
+
+    ProjectHealthLevel:
+      type: string
+      description: The worst result of the project's checks, or not checked when none of them applies
+      enum:
+        - PROBLEMS
+        - WARNINGS
+        - NO_ISSUES
+        - NOT_CHECKED
+
+    ProjectHealthResult:
+      type: string
+      enum:
+        - FAILED
+        - WARNING
+        - PASSED
+
+    ProjectHealthArea:
+      type: string
+      enum:
+        - CONTRACT
+        - STAGES
+        - PAYMENTS
+        - ACTIVITY
+
+    ProjectHealthCheckType:
+      type: string
+      enum:
+        - CONTRACT_SIGNED
+        - CONTRACT_DEADLINE
+        - STAGE_DEADLINES
+        - STAGE_DEADLINES_SET
+        - STAGES_WITHIN_CONTRACT
+        - INSTALLMENTS_ON_TIME
+        - INSTALLMENT_DUE_DATES_SET
+        - STAGE_INSTALLMENTS_SET
+        - INSTALLMENTS_MATCH_CONTRACT
+        - FINISHED_STAGES_PAID
+        - RECENT_WORK
+
+    ProjectHealthItemType:
+      type: string
+      description: Kind of item a health check warns about; the last two only give a date
+      enum:
+        - CONTRACT
+        - STAGE
+        - INSTALLMENT
+        - LAST_WORK
+        - PROJECT_START
+
+    ProjectHealthItem:
+      type: object
+      properties:
+        itemType:
+          $ref: "#/components/schemas/ProjectHealthItemType"
+        itemId:
+          type: integer
+          format: int64
+        stageId:
+          type: integer
+          format: int64
+          description: Stage of the item, missing for a contract and a deposit
+        name:
+          type: string
+          description: Name of the stage, missing for a contract and a deposit
+        date:
+          type: string
+          format: date
+          description: The date the check looks at, such as a deadline, a due date or the day of the last work
+        amount:
+          type: number
+          format: double
+          description: Value of an installment, or of all installments for a contract they don't add up to
+        expectedAmount:
+          type: number
+          format: double
+          description: Value of the contract the installments don't add up to
+        contractStatus:
+          $ref: "#/components/schemas/ContractStatus"
+        result:
+          $ref: "#/components/schemas/ProjectHealthResult"
+
+    ProjectHealthCheck:
+      type: object
+      properties:
+        type:
+          $ref: "#/components/schemas/ProjectHealthCheckType"
+        area:
+          $ref: "#/components/schemas/ProjectHealthArea"
+        result:
+          $ref: "#/components/schemas/ProjectHealthResult"
+        items:
+          type: array
+          description: Items the check warns about or fails because of, failed ones first. Empty when it passed
+          items:
+            $ref: "#/components/schemas/ProjectHealthItem"
+
+    ProjectHealth:
+      type: object
+      properties:
+        projectId:
+          type: integer
+          format: int64
+        level:
+          $ref: "#/components/schemas/ProjectHealthLevel"
+        checks:
+          type: array
+          description: Checks that are on and apply to the project, in the order of their types
+          items:
+            $ref: "#/components/schemas/ProjectHealthCheck"
+
+    ProjectsHealth:
+      type: array
+      items:
+        $ref: "#/components/schemas/ProjectHealth"
+
+    ProjectHealthSetting:
+      type: object
+      properties:
+        type:
+          $ref: "#/components/schemas/ProjectHealthCheckType"
+        area:
+          allOf:
+            - $ref: "#/components/schemas/ProjectHealthArea"
+          readOnly: true
+        enabled:
+          type: boolean
+        days:
+          type: integer
+          format: int32
+          description: >-
+            Limit of a check that has one: how many days before a deadline it warns (0 to 90), or how many days may pass
+            without work (1 to 90). Missing for the other checks
+        minDays:
+          type: integer
+          format: int32
+          readOnly: true
+          description: Smallest limit the check takes; missing for a check without a limit
+        maxDays:
+          type: integer
+          format: int32
+          readOnly: true
+          description: Largest limit the check takes; missing for a check without a limit
+
+    ProjectHealthSettings:
+      type: array
+      items:
+        $ref: "#/components/schemas/ProjectHealthSetting"

@@ -9,8 +9,10 @@ import com.arturjarosz.task.dto.ClientDto;
 import com.arturjarosz.task.dto.ClientTypeDto;
 import com.arturjarosz.task.dto.EntityProjectsSummaryDto;
 import com.arturjarosz.task.project.application.mapper.ProjectsToEntityProjectsSummaryDtoMapper;
+import com.arturjarosz.task.project.model.Project;
 import com.arturjarosz.task.project.query.ProjectCounts;
 import com.arturjarosz.task.project.query.ProjectQueryService;
+import com.arturjarosz.task.projecthealth.application.ProjectHealthApplicationService;
 import com.arturjarosz.task.properties.ProjectProperties;
 import com.arturjarosz.task.sharedkernel.annotations.ApplicationService;
 import com.arturjarosz.task.sharedkernel.exceptions.ResourceNotFoundException;
@@ -38,6 +40,7 @@ public class ClientApplicationServiceImpl implements ClientApplicationService {
     private final ContractQueryService contractQueryService;
     private final ProjectsToEntityProjectsSummaryDtoMapper projectsToEntityProjectsSummaryDtoMapper;
     private final ProjectProperties projectProperties;
+    private final ProjectHealthApplicationService projectHealthApplicationService;
 
     @Transactional
     @Override
@@ -122,7 +125,10 @@ public class ClientApplicationServiceImpl implements ClientApplicationService {
 
         var projects = this.projectQueryService.getProjectsForClientId(clientId);
         var contractValueByProjectId = this.contractQueryService.getContractValuesForProjectsByClientId(clientId);
-        return this.projectsToEntityProjectsSummaryDtoMapper.mapToProjectSummaryDto(projects, contractValueByProjectId);
+        var healthByProjectId = this.projectHealthApplicationService.getHealthOfProjects(
+                projects.stream().map(Project::getId).toList());
+        return this.projectsToEntityProjectsSummaryDtoMapper.mapToProjectSummaryDto(projects, contractValueByProjectId,
+                healthByProjectId);
     }
 
     @Override

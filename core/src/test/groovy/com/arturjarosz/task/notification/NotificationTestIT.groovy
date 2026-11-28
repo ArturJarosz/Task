@@ -1,6 +1,7 @@
 package com.arturjarosz.task.notification
 
 import com.arturjarosz.task.configuration.BaseTestIT
+import com.arturjarosz.task.configuration.ClockConfiguration
 import com.arturjarosz.task.dto.ArchitectDto
 import com.arturjarosz.task.dto.ArchitectUserLinkDto
 import com.arturjarosz.task.dto.CalendarEventDto
@@ -18,7 +19,6 @@ import com.arturjarosz.task.dto.ProjectDto
 import com.arturjarosz.task.dto.StageDto
 import com.arturjarosz.task.dto.TaskDto
 import com.arturjarosz.task.dto.TaskStatusDto
-import com.arturjarosz.task.notification.domain.NotificationTime
 import com.arturjarosz.task.user.infrastructure.repository.UserRepository
 import com.arturjarosz.task.user.model.User
 import com.arturjarosz.task.utils.TestsHelper
@@ -58,7 +58,7 @@ class NotificationTestIT extends BaseTestIT {
     @Autowired
     private UserRepository userRepository
 
-    private final LocalDate today = LocalDate.now(NotificationTime.ZONE)
+    private final LocalDate today = LocalDate.now(ClockConfiguration.ZONE)
     private final List<Long> eventIds = []
     private final List<Long> projectIds = []
     private final List<Long> architectIds = []

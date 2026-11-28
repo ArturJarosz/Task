@@ -5,6 +5,7 @@ import com.arturjarosz.task.sharedkernel.status.Status;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.Set;
 
 /**
  * Enum with all possible Statuses for Stage.
@@ -37,6 +38,9 @@ public enum StageStatus implements Status<StageStatus> {
             return Collections.singletonList(TO_DO);
         }
     };
+
+    // Its deadline still has to be met
+    public static final Set<StageStatus> OPEN_STATUSES = Set.of(TO_DO, IN_PROGRESS);
 
     private final String statusName;
 

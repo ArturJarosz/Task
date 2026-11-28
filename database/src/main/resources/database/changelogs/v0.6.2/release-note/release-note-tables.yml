@@ -54,3 +54,9 @@ databaseChangeLog:
   - include:
       file: "add-release-note-notifications.yml"
       relativeToChangelogFile: true
+  - include:
+      file: "add-release-note-project-health.yml"
+      relativeToChangelogFile: true
+  - include:
+      file: "add-release-note-font-size.yml"
+      relativeToChangelogFile: true

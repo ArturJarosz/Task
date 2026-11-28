@@ -14,6 +14,7 @@ import com.arturjarosz.task.finance.application.CostApplicationService;
 import com.arturjarosz.task.finance.application.ProjectFinancialDataService;
 import com.arturjarosz.task.notification.application.NotificationSynchronizer;
 import com.arturjarosz.task.project.application.ProjectApplicationService;
+import com.arturjarosz.task.projecthealth.application.ProjectHealthApplicationService;
 import com.arturjarosz.task.project.application.ProjectTypeValidator;
 import com.arturjarosz.task.project.application.ProjectValidator;
 import com.arturjarosz.task.project.application.TimeSpentAssembler;
@@ -77,6 +78,8 @@ public class ProjectApplicationServiceImpl implements ProjectApplicationService 
     private final TimeSpentAssembler timeSpentAssembler;
     @NonNull
     private final NotificationSynchronizer notificationSynchronizer;
+    @NonNull
+    private final ProjectHealthApplicationService projectHealthApplicationService;
 
     @Transactional
     @Override
@@ -113,10 +116,12 @@ public class ProjectApplicationServiceImpl implements ProjectApplicationService 
         var projectCosts = this.costApplicationService.getCosts(projectId);
         var supervisionDto = this.supervisionApplicationService.getProjectSupervision(projectId);
 
-        LOG.info("Project with id {} loaded.", projectId);
-        return this.timeSpentAssembler.setTimeSpent(
+        var projectDto = this.timeSpentAssembler.setTimeSpent(
                 this.projectMapper.mapToDto(clientDto, architectDto, project, contractDto, projectCosts,
                         supervisionDto));
+        projectDto.setHealth(this.projectHealthApplicationService.getHealthOfProjects(List.of(projectId)).get(projectId));
+        LOG.info("Project with id {} loaded.", projectId);
+        return projectDto;
     }
 
     @Transactional
@@ -213,11 +218,14 @@ public class ProjectApplicationServiceImpl implements ProjectApplicationService 
         // The whole contract (dates, deadline, status), so the projects timeline can draw it from the list
         var contractsById = this.contractService.getContractsByIds(
                 projects.stream().map(Project::getContractId).collect(Collectors.toSet()));
+        var healthById = this.projectHealthApplicationService.getHealthOfProjects(
+                projects.stream().map(Project::getId).toList());
 
         return projects.stream().map(project -> {
             var projectDto = this.projectMapper.mapToDto(clientsById.get(project.getClientId()),
                     architectsById.get(project.getArchitectId()), project);
             projectDto.setContract(contractsById.get(project.getContractId()));
+            projectDto.setHealth(healthById.get(project.getId()));
             return projectDto;
         }).toList();
     }

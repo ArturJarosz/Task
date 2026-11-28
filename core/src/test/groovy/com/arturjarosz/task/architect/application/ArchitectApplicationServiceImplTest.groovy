@@ -16,6 +16,7 @@ import com.arturjarosz.task.project.query.ProjectCounts
 import com.arturjarosz.task.project.query.impl.ProjectQueryServiceImpl
 import com.arturjarosz.task.project.status.project.ProjectStatus
 import com.arturjarosz.task.project.status.project.ProjectWorkflow
+import com.arturjarosz.task.projecthealth.application.ProjectHealthApplicationService
 import com.arturjarosz.task.properties.ProjectProperties
 import com.arturjarosz.task.sharedkernel.exceptions.IllegalArgumentException
 import com.arturjarosz.task.sharedkernel.exceptions.ResourceNotFoundException
@@ -95,7 +96,9 @@ class ArchitectApplicationServiceImplTest extends Specification {
 
     def subject = new ArchitectApplicationServiceImpl(architectRepository, architectValidator,
             architectMapper, projectQueryService, contractQueryService, projectsToEntityProjectsSummaryDtoMapper,
-            projectProperties, userApplicationService, Mock(NotificationSynchronizer))
+            projectProperties, userApplicationService, Mock(NotificationSynchronizer), Mock(ProjectHealthApplicationService) {
+        getHealthOfProjects(_) >> [:]
+    })
 
     def "when passing null an exception should be thrown and architect should not be saved"() {
         given:

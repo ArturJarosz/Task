@@ -48,9 +48,6 @@ public class DueItemQueryServiceImpl extends AbstractQueryService<QNotification>
     // Work on a finished or rejected project is no longer due, though its unpaid installments still are
     private static final Set<ProjectStatus> CLOSED_PROJECT_STATUSES = Set.of(ProjectStatus.COMPLETED,
             ProjectStatus.REJECTED);
-    private static final Set<ContractStatus> OPEN_CONTRACT_STATUSES = Set.of(ContractStatus.OFFER,
-            ContractStatus.ACCEPTED, ContractStatus.SIGNED);
-    private static final Set<StageStatus> OPEN_STAGE_STATUSES = Set.of(StageStatus.TO_DO, StageStatus.IN_PROGRESS);
 
     public DueItemQueryServiceImpl() {
         super(NOTIFICATION);
@@ -88,7 +85,7 @@ public class DueItemQueryServiceImpl extends AbstractQueryService<QNotification>
         }
         if (itemTypes.contains(NotificationItemType.STAGE)) {
             this.addItems(items, NotificationItemType.STAGE, this.query().select(STAGE.id).from(STAGE)
-                    .where(STAGE.deadline.between(today, lastDueDate), STAGE.status.in(OPEN_STAGE_STATUSES)).fetch());
+                    .where(STAGE.deadline.between(today, lastDueDate), STAGE.status.in(StageStatus.OPEN_STATUSES)).fetch());
         }
         // Charges aren't stored, they come from each cost's schedule, and a company has few costs
         if (itemTypes.contains(NotificationItemType.COMPANY_COST)) {
@@ -181,7 +178,7 @@ public class DueItemQueryServiceImpl extends AbstractQueryService<QNotification>
         if (contract == null || project == null) {
             return ItemDueDates.itemGone();
         }
-        if (contract.getDeadline() == null || !OPEN_CONTRACT_STATUSES.contains(contract.getStatus())
+        if (contract.getDeadline() == null || !ContractStatus.OPEN_STATUSES.contains(contract.getStatus())
                 || isClosed(project)) {
             return ItemDueDates.of(List.of());
         }
@@ -196,7 +193,7 @@ public class DueItemQueryServiceImpl extends AbstractQueryService<QNotification>
             return ItemDueDates.itemGone();
         }
         var stage = findStage(project.getStages(), stageId);
-        if (stage.getDeadline() == null || !OPEN_STAGE_STATUSES.contains(stage.getStatus()) || isClosed(project)) {
+        if (stage.getDeadline() == null || !StageStatus.OPEN_STATUSES.contains(stage.getStatus()) || isClosed(project)) {
             return ItemDueDates.of(List.of());
         }
         var architectId = stage.getArchitectId() != null ? stage.getArchitectId() : project.getArchitectId();

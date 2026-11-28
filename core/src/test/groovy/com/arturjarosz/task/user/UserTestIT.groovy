@@ -37,6 +37,7 @@ class UserTestIT extends BaseTestIT {
     static final String CURRENT_USER_URI = "/users/current"
     static final String CONFIGURATIONS_URI = CURRENT_USER_URI + "/configurations"
     static final String THEME_MODE_URI = CONFIGURATIONS_URI + "/THEME_MODE"
+    static final String FONT_SIZE_URI = CONFIGURATIONS_URI + "/FONT_SIZE"
     static final String DASHBOARD_LAYOUT_URI = CONFIGURATIONS_URI + "/DASHBOARD_LAYOUT"
     static final String AUTH_ID = "auth0|configuration-test"
     static final String M2M_AUTH_ID = "configuration-test-client@clients"
@@ -121,6 +122,34 @@ class UserTestIT extends BaseTestIT {
                     user.id) == 0
     }
 
+    def "Saving font size should store it next to the theme mode of current user"() {
+        given:
+            def user = this.userRepository.save(new User("Configuration user", "configuration@example.com", AUTH_ID))
+            this.authenticate(AUTH_ID)
+            this.putThemeMode("DARK")
+        when:
+            def response = this.putConfiguration(FONT_SIZE_URI, "NORMAL")
+        then:
+            response.status == HttpStatus.OK.value()
+            MAPPER.readValue(response.contentAsString, UserConfigurationDto) ==
+                    new UserConfigurationDto(name: UserConfigurationNameDto.FONT_SIZE, value: "NORMAL")
+        and:
+            this.jdbcTemplate.queryForList("SELECT NAME, VALUE FROM USER_CONFIGURATION WHERE USER_ID = ? ORDER BY NAME",
+                    user.id) == [[name: "FONT_SIZE", value: "NORMAL"], [name: "THEME_MODE", value: "DARK"]]
+    }
+
+    def "Saving font size with value that is not a font size should return 400 and store nothing"() {
+        given:
+            def user = this.userRepository.save(new User("Configuration user", "configuration@example.com", AUTH_ID))
+            this.authenticate(AUTH_ID)
+        when:
+            def response = this.putConfiguration(FONT_SIZE_URI, "HUGE")
+        then:
+            response.status == HttpStatus.BAD_REQUEST.value()
+            this.jdbcTemplate.queryForObject("SELECT COUNT(*) FROM USER_CONFIGURATION WHERE USER_ID = ?", Integer,
+                    user.id) == 0
+    }
+
     def "Saving dashboard layout longer than 255 characters should store all of it"() {
         given:
             def user = this.userRepository.save(new User("Configuration user", "configuration@example.com", AUTH_ID))
@@ -154,9 +183,9 @@ class UserTestIT extends BaseTestIT {
             this.authenticate(AUTH_ID)
         when:
             def response = this.mockMvc.perform(MockMvcRequestBuilders
-                    .put(URI.create(HOST + ":" + port + CONFIGURATIONS_URI + "/FONT_SIZE"))
+                    .put(URI.create(HOST + ":" + port + CONFIGURATIONS_URI + "/SIDEBAR_WIDTH"))
                     .header("Content-Type", "application/json")
-                    .content(MAPPER.writeValueAsString(new UserConfigurationDto(value: "LARGE")))).andReturn().response
+                    .content(MAPPER.writeValueAsString(new UserConfigurationDto(value: "WIDE")))).andReturn().response
         then:
             response.status == HttpStatus.BAD_REQUEST.value()
     }
