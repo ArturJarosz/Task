@@ -1,6 +1,7 @@
 package com.arturjarosz.task.user.domain;
 
 import com.arturjarosz.task.sharedkernel.exceptions.ExceptionCodes;
+import com.arturjarosz.task.user.model.FontSize;
 import com.arturjarosz.task.user.model.ThemeMode;
 import com.arturjarosz.task.user.model.UserConfigurationName;
 
@@ -31,6 +32,9 @@ public final class UserConfigurationValidator {
             case THEME_MODE -> assertIsTrue(isEnumValue(value, ThemeMode.class),
                     createMessageCode(ExceptionCodes.NOT_VALID, UserExceptionCodes.USER,
                             UserExceptionCodes.CONFIGURATION, UserExceptionCodes.THEME_MODE), value);
+            case FONT_SIZE -> assertIsTrue(isEnumValue(value, FontSize.class),
+                    createMessageCode(ExceptionCodes.NOT_VALID, UserExceptionCodes.USER,
+                            UserExceptionCodes.CONFIGURATION, UserExceptionCodes.FONT_SIZE), value);
             case DASHBOARD_LAYOUT -> assertIsTrue(!value.isBlank() && value.length() <= MAX_DASHBOARD_LAYOUT_LENGTH,
                     createMessageCode(ExceptionCodes.NOT_VALID, UserExceptionCodes.USER,
                             UserExceptionCodes.CONFIGURATION, UserExceptionCodes.DASHBOARD_LAYOUT),

@@ -1,0 +1,7 @@
+databaseChangeLog:
+  - include:
+      file: "create-project-health-setting-sequence.yml"
+      relativeToChangelogFile: true
+  - include:
+      file: "create-project-health-setting-table.yml"
+      relativeToChangelogFile: true

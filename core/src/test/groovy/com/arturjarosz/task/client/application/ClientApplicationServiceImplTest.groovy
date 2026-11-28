@@ -16,6 +16,7 @@ import com.arturjarosz.task.project.query.ProjectCounts
 import com.arturjarosz.task.project.query.ProjectQueryService
 import com.arturjarosz.task.project.status.project.ProjectStatus
 import com.arturjarosz.task.project.status.project.ProjectWorkflow
+import com.arturjarosz.task.projecthealth.application.ProjectHealthApplicationService
 import com.arturjarosz.task.properties.ProjectProperties
 import com.arturjarosz.task.sharedkernel.exceptions.IllegalArgumentException
 import com.arturjarosz.task.sharedkernel.exceptions.ResourceNotFoundException
@@ -67,7 +68,10 @@ class ClientApplicationServiceImplTest extends Specification {
     def projectProperties = new ProjectProperties(ACTIVE_STATUSES)
 
     def clientApplicationServiceImpl = new ClientApplicationServiceImpl(clientRepository, clientValidator, clientMapper,
-            projectQueryService, contractQueryService, projectsToClientProjectsSummaryDtoMapper, projectProperties)
+            projectQueryService, contractQueryService, projectsToClientProjectsSummaryDtoMapper, projectProperties,
+            Mock(ProjectHealthApplicationService) {
+                getHealthOfProjects(_) >> [:]
+            })
 
     def "createClient should validate clientBasicDto"() {
         given:

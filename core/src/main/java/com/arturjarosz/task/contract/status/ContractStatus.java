@@ -5,6 +5,7 @@ import com.arturjarosz.task.sharedkernel.status.Status;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.Set;
 
 public enum ContractStatus implements Status<ContractStatus> {
     OFFER {
@@ -43,6 +44,9 @@ public enum ContractStatus implements Status<ContractStatus> {
             return Collections.emptyList();
         }
     };
+    // Its deadline still has to be met
+    public static final Set<ContractStatus> OPEN_STATUSES = Set.of(OFFER, ACCEPTED, SIGNED);
+
     private final String statusName;
 
     ContractStatus() {

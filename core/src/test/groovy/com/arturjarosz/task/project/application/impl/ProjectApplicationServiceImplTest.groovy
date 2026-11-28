@@ -22,6 +22,7 @@ import com.arturjarosz.task.project.infrastructure.repositor.TimeEntryRepository
 import com.arturjarosz.task.project.model.Project
 import com.arturjarosz.task.project.query.TimeEntryQueryService
 import com.arturjarosz.task.project.status.project.ProjectStatus
+import com.arturjarosz.task.projecthealth.application.ProjectHealthApplicationService
 import com.arturjarosz.task.supervision.application.SupervisionApplicationService
 import com.arturjarosz.task.utils.ProjectBuilder
 import spock.lang.Specification
@@ -75,7 +76,9 @@ class ProjectApplicationServiceImplTest extends Specification {
             architectApplicationService, architectValidator, projectRepository, projectDomainService, projectValidator,
             projectTypeValidator, projectFinancialDataService, contractService, contractMapper, projectMapper,
             costApplicationService, supervisionApplicationService, timeEntryQueryService, timeEntryRepository,
-            timeSpentAssembler, Mock(NotificationSynchronizer))
+            timeSpentAssembler, Mock(NotificationSynchronizer), Mock(ProjectHealthApplicationService) {
+                getHealthOfProjects(_) >> [:]
+            })
 
     def "createProject should call validateProjectBasicDto on projectValidator"() {
         given:

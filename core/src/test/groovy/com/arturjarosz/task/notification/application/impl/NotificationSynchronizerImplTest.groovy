@@ -1,12 +1,12 @@
 package com.arturjarosz.task.notification.application.impl
 
+import com.arturjarosz.task.configuration.ClockConfiguration
 import com.arturjarosz.task.notification.application.NotificationPreferences
 import com.arturjarosz.task.notification.application.NotificationRecipientResolver
 import com.arturjarosz.task.notification.domain.DueItem
 import com.arturjarosz.task.notification.domain.ItemDueDates
 import com.arturjarosz.task.notification.domain.ItemRef
 import com.arturjarosz.task.notification.domain.NotificationPreference
-import com.arturjarosz.task.notification.domain.NotificationTime
 import com.arturjarosz.task.notification.infrastructure.repository.NotificationRepository
 import com.arturjarosz.task.notification.model.Notification
 import com.arturjarosz.task.notification.model.NotificationItemType
@@ -27,7 +27,7 @@ class NotificationSynchronizerImplTest extends Specification {
     static final OTHER_USER_ID = 8L
     static final STAGE = new ItemRef(NotificationItemType.STAGE, STAGE_ID)
 
-    def clock = Clock.fixed(TODAY.atTime(9, 0).atZone(NotificationTime.ZONE).toInstant(), NotificationTime.ZONE)
+    def clock = Clock.fixed(TODAY.atTime(9, 0).atZone(ClockConfiguration.ZONE).toInstant(), ClockConfiguration.ZONE)
     def dueItemQueryService = Mock(DueItemQueryService)
     def notificationPreferences = Mock(NotificationPreferences)
     def notificationRecipientResolver = Mock(NotificationRecipientResolver)

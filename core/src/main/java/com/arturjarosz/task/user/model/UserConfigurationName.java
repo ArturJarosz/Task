@@ -6,6 +6,7 @@ package com.arturjarosz.task.user.model;
  */
 public enum UserConfigurationName {
     THEME_MODE,
+    FONT_SIZE,
     // JSON document with the rows and widgets of the user's dashboard; its format belongs to the frontend
     DASHBOARD_LAYOUT
 }

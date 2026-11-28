@@ -14,6 +14,7 @@ import com.arturjarosz.task.project.application.mapper.ProjectsToEntityProjectsS
 import com.arturjarosz.task.project.model.Project;
 import com.arturjarosz.task.project.query.ProjectCounts;
 import com.arturjarosz.task.project.query.ProjectQueryService;
+import com.arturjarosz.task.projecthealth.application.ProjectHealthApplicationService;
 import com.arturjarosz.task.properties.ProjectProperties;
 import com.arturjarosz.task.sharedkernel.annotations.ApplicationService;
 import com.arturjarosz.task.sharedkernel.exceptions.IllegalArgumentException;
@@ -52,6 +53,7 @@ public class ArchitectApplicationServiceImpl implements ArchitectApplicationServ
     private final ProjectProperties projectProperties;
     private final UserApplicationService userApplicationService;
     private final NotificationSynchronizer notificationSynchronizer;
+    private final ProjectHealthApplicationService projectHealthApplicationService;
 
     @Transactional
     @Override
@@ -140,7 +142,10 @@ public class ArchitectApplicationServiceImpl implements ArchitectApplicationServ
         var projects = this.projectQueryService.getProjectsForArchitect(architectId);
         var contractValueByProjectId = this.contractQueryService.getContractValuesForProjects(projects.stream().map(
                 Project::getId).toList());
-        return this.projectsToEntityProjectsSummaryDtoMapper.mapToProjectSummaryDto(projects, contractValueByProjectId);
+        var healthByProjectId = this.projectHealthApplicationService.getHealthOfProjects(
+                projects.stream().map(Project::getId).toList());
+        return this.projectsToEntityProjectsSummaryDtoMapper.mapToProjectSummaryDto(projects, contractValueByProjectId,
+                healthByProjectId);
     }
 
     @Transactional

@@ -15,6 +15,25 @@ class UserConfigurationValidatorTest extends Specification {
             value << ["LIGHT", "DARK"]
     }
 
+    def "validateConfiguration should accept a font size"() {
+        when:
+            UserConfigurationValidator.validateConfiguration(UserConfigurationName.FONT_SIZE, value)
+        then:
+            noExceptionThrown()
+        where:
+            value << ["NORMAL", "LARGE"]
+    }
+
+    def "validateConfiguration should reject a value that is not a font size"() {
+        when:
+            UserConfigurationValidator.validateConfiguration(UserConfigurationName.FONT_SIZE, value)
+        then:
+            def exception = thrown(IllegalArgumentException)
+            exception.message == "notValid.user.configuration.fontSize"
+        where:
+            value << ["", "SMALL", "large", "DARK"]
+    }
+
     def "validateConfiguration should accept a dashboard layout of up to 4000 characters"() {
         when:
             UserConfigurationValidator.validateConfiguration(UserConfigurationName.DASHBOARD_LAYOUT, value)

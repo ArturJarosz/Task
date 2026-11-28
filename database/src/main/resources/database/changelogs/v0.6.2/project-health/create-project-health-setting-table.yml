@@ -1,0 +1,48 @@
+databaseChangeLog:
+  - changeSet:
+      author: "liquibase"
+      id: "create-project-health-setting-table"
+      comment: "Holds only the health checks that have been changed; the others use their defaults"
+      changes:
+        - createTable:
+            tableName: "PROJECT_HEALTH_SETTING"
+            columns:
+              - column:
+                  name: "ID"
+                  type: "${long.type}"
+                  constraints:
+                    nullable: false
+              - column:
+                  name: "UUID"
+                  type: "UUID"
+                  constraints:
+                    nullable: false
+              - column:
+                  name: "TYPE"
+                  type: "VARCHAR2(40 ${char.unit})"
+                  constraints:
+                    nullable: false
+              - column:
+                  name: "ENABLED"
+                  type: "${boolean.type}"
+                  constraints:
+                    nullable: false
+              - column:
+                  name: "DAYS"
+                  type: "INTEGER"
+              - column:
+                  name: "CREATED_DATETIME"
+                  type: "TIMESTAMP"
+                  constraints:
+                    nullable: false
+              - column:
+                  name: "LAST_MODIFIED_DATETIME"
+                  type: "TIMESTAMP"
+        - addPrimaryKey:
+            tableName: "PROJECT_HEALTH_SETTING"
+            columnNames: "ID"
+            constraintName: "PK_PROJECT_HEALTH_SETTING"
+        - addUniqueConstraint:
+            tableName: "PROJECT_HEALTH_SETTING"
+            columnNames: "TYPE"
+            constraintName: "UNIQ_PROJECT_HEALTH_SETTING_TYPE"
